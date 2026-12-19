@@ -9,7 +9,7 @@
 #   01xx  zen 调优补丁（按子系统拆分）
 pkgbase=linux-zakofox
 pkgname=("$pkgbase" "$pkgbase-headers")
-pkgver=7.3.3
+pkgver=7.3.9
 pkgrel=1
 _srcname=linux-${pkgver}
 arch=(x86_64)
@@ -46,7 +46,7 @@ source=(
   0200-zen-arch-misc.patch
 )
 sha256sums=(
-  '79c66dde66cd96877fcde8f7d36aec946b1f423d2b97b5a7b1751b75c764f3d1'
+  '0b4e36affa68dcfe85fee4575e1760060fbf5d47b1794d63f9509c1a5dcc34ae'
   'e24a3989d532cd769c2192b8f9fd0cdd422c9c044af3addb214953489ead1c97'
   'ed3de48f23ef25c64a8b0124451a7338c6ad51816baf7bcb8c4ee7c5f277867b'
   '9c40a638126adc2b5973f00aa09b30ce1b105c716f230c2fab9d538b254da74b'

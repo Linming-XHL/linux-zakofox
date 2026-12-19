@@ -1,8 +1,8 @@
 # linux-zakofox
 
-基于上游 Linux 稳定版自行维护的桌面内核。基线是 **linux-7.3.3**（kernel.org stable tarball），
+基于上游 Linux 稳定版自行维护的桌面内核。基线是 **linux-7.3.9**（kernel.org stable tarball），
 在其上按序应用 13 个补丁，再配一份为桌面交互场景调过的 `x86_64` 配置，最终构建成 Arch Linux 软件包
-`linux-zakofox` 与 `linux-zakofox-headers`。内核版本串为 `7.3.3-zakofox`。
+`linux-zakofox` 与 `linux-zakofox-headers`。内核版本串为 `7.3.9-zakofox`。
 
 目标场景：日常桌面、开发编译、游戏。取舍原则是**交互延迟与响应速度优先，但不拿兼容性换**：
 每个改动都能用 `CONFIG_ZEN_INTERACTIVE` 或内核命令行/sysctl 关掉，不引入需要用户额外配置才能
@@ -13,9 +13,9 @@
 | 包名 | 内容 | provides / conflicts |
 | --- | --- | --- |
 | `linux-zakofox` | `vmlinuz`、全部模块（zstd 压缩）、`System.map`、`/boot/config` | `KSMBD-MODULE` `NTSYNC-MODULE` `VIRTUALBOX-GUEST-MODULES` `WIREGUARD-MODULE` `VHBA-MODULE`；`conflicts=(linux)` |
-| `linux-zakofox-headers` | `/usr/lib/modules/7.3.3-zakofox/build` 完整头文件树、`scripts/`、`Module.symvers`、`vmlinux.h`（若存在） | `linux-headers=7.3.3-1`；`conflicts=(linux-headers)` |
+| `linux-zakofox-headers` | `/usr/lib/modules/7.3.9-zakofox/build` 完整头文件树、`scripts/`、`Module.symvers`、`vmlinux.h`（若存在） | `linux-headers=7.3.9-1`；`conflicts=(linux-headers)` |
 
-`vmlinuz` 装在 `/usr/lib/modules/7.3.3-zakofox/vmlinuz`，`pkgbase` 文件同步写入该目录，
+`vmlinuz` 装在 `/usr/lib/modules/7.3.9-zakofox/vmlinuz`，`pkgbase` 文件同步写入该目录，
 供 Arch 的 `mkinitcpio` / `systemd-boot` 钩子识别。模块安装后 `depmod` 由 pacman hook 触发。
 `options=(!debug !strip)`：配置里已关调试信息，因此不需要 `strip`，也避免误伤 `vmlinux` 符号表。
 
@@ -242,10 +242,10 @@ makepkg -s          # 或 makepkg -sioc 保留构建目录
 `.github/workflows/build.yml`：在 `archlinux:base-devel` 容器里以非 root 用户跑
 `makepkg --noconfirm --nocheck --cleanbuild --syncdeps`，`ccache` 与内核源码 tarball 走 Actions cache
 （key 带 `hashFiles('PKGBUILD','*.config','*.patch')`），job 超时 350 分钟。
-产物 `linux-zakofox-7.3.3`（两个 `.pkg.tar.zst`，约 160 MB）与 `build-logs` 上载为 artifact；
+产物 `linux-zakofox-7.3.9`（两个 `.pkg.tar.zst`，约 160 MB）与 `build-logs` 上载为 artifact；
 包本身不上传 release，需要的话自行下载 artifact 后 `pacman -U`。
 
-触发条件：推送 `main` 且改动 `PKGBUILD` / `*.patch` / `*.config` / `scripts/**` / workflow 自身，
+触发条件：推送 `main` 或从同仓库开向 `main` 的 PR，且改动 `PKGBUILD` / `*.patch` / `*.config` / `scripts/**` / workflow 自身，
 或手动 `workflow_dispatch`（可指定并行任务数）。只改 `README.md`、`LICENSE` 不会触发重建。
 
 > **注意**：workflow 里 `concurrency: cancel-in-progress: true`。一次全量构建约 2 小时 15 分，

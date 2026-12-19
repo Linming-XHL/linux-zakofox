@@ -7,6 +7,14 @@ on:
         description: "并行编译任务数（留空 = nproc）"
         required: false
         default: ""
+  pull_request:
+    branches: [main]
+    paths:
+      - "PKGBUILD"
+      - "*.config"
+      - "*.patch"
+      - "scripts/**"
+      - ".github/workflows/build.yml"
   push:
     branches: [main]
     paths:
@@ -16,15 +24,20 @@ on:
       - "scripts/**"
       - ".github/workflows/build.yml"
 
+permissions:
+  contents: read
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 env:
-  KERNEL_VERSION: "7.3.3"
+  KERNEL_VERSION: "7.3.9"
 
 jobs:
   build:
+    # The existing build container is privileged; don't run it for fork PRs.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     name: 编译 linux-zakofox
     runs-on: ubuntu-latest
     container:
@@ -52,9 +65,15 @@ jobs:
             kbuild-${{ env.KERNEL_VERSION }}-
 
       - name: 构建软件包
+        env:
+          INPUT_MAKE_JOBS: ${{ inputs.jobs }}
         run: |
           set -euo pipefail
-          make_jobs="${{ github.event.inputs.jobs }}"
+          make_jobs="$INPUT_MAKE_JOBS"
+          if [[ -n "$make_jobs" && ! "$make_jobs" =~ ^[1-9][0-9]*$ ]]; then
+            echo "jobs 必须是正整数" >&2
+            exit 1
+          fi
           if [ -z "$make_jobs" ]; then make_jobs="$(nproc)"; fi
           echo "使用 $make_jobs 个编译任务"
 
@@ -72,7 +91,16 @@ jobs:
             makepkg --noconfirm --nocheck --cleanbuild --syncdeps
 
       - name: 列出产物
-        run: ls -la out
+        run: |
+          set -euo pipefail
+          ls -la out
+          for package in linux-zakofox linux-zakofox-headers; do
+            files=(out/"$package-$KERNEL_VERSION"-*-x86_64.pkg.tar.zst)
+            test "${#files[@]}" -eq 1 && test -s "${files[0]}" || {
+              echo "::error::未找到唯一且非空的 $package $KERNEL_VERSION 软件包"
+              exit 1
+            }
+          done
 
       - uses: actions/upload-artifact@v4
         with:
