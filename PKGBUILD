@@ -90,9 +90,15 @@ prepare() {
   local p patchfile
   local cjktty=0002-zakofox-cjktty-7.2.patch
   local cjktty_rebased="$srcdir/0002-cjktty-7.3.9.rebased"
-  # Rebase only the fbcon hunk without rewriting the embedded CJK fonts.
-  patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
-    --output=- "$srcdir/$cjktty" "$srcdir/0002-cjktty-linux-7.3.9.rebase.patch" > "$cjktty_rebased" || return 1
+  local cjktty_input="$srcdir/0002-cjktty-7.3.9.input"
+  # makepkg symlinks local sources; GNU patch requires a regular input file.
+  cp --dereference -- "$srcdir/$cjktty" "$cjktty_input" || return 1
+  if ! patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+    --output=- "$cjktty_input" "$srcdir/0002-cjktty-linux-7.3.9.rebase.patch" > "$cjktty_rebased"; then
+    rm -f -- "$cjktty_input" "$cjktty_rebased"
+    return 1
+  fi
+  rm -f -- "$cjktty_input"
   for p in "${_patches[@]}"; do
     patchfile="$srcdir/$p"
     if [[ $p == "$cjktty" ]]; then patchfile="$cjktty_rebased"; fi
