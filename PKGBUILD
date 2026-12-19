@@ -29,7 +29,7 @@ makedepends=(
 )
 options=(!debug !strip)
 source=(
-  "$_srcname.tar.xz::https://mirrors.edge.kernel.org/pub/linux/kernel/v${pkgver%%.*}.x/$_srcname.tar.xz"
+  "$_srcname.tar.xz::https://cdn.kernel.org/pub/linux/kernel/v${pkgver%%.*}.x/$_srcname.tar.xz"
   zakofox-x86_64.config
   0001-zakofox-prjc-pds-7.3.patch
   0002-zakofox-cjktty-7.2.patch
