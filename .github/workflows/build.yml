@@ -32,7 +32,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  KERNEL_VERSION: "7.3.9"
+  KERNEL_VERSION: "7.3.11"
 
 jobs:
   build:

@@ -393,11 +393,9 @@ index 791e150..4f2c7bc 100644
  	.undo_cwnd = bpf_tcp_ca_undo_cwnd,
  	.sndbuf_expand = bpf_tcp_ca_sndbuf_expand,
 diff --git a/net/ipv4/tcp.c b/net/ipv4/tcp.c
-index 87ef6d5..67e951b 100644
 --- a/net/ipv4/tcp.c
 +++ b/net/ipv4/tcp.c
-@@ -3497,7 +3497,8 @@ int tcp_disconnect(struct sock *sk, int flags)
- 	tp->rx_opt.dsack = 0;
+@@ -3506,6 +3506,7 @@
  	tp->rx_opt.num_sacks = 0;
  	tp->rcv_ooopack = 0;
  	tp->rcv_collapse_credit = 0;
@@ -405,7 +403,7 @@ index 87ef6d5..67e951b 100644
  
  
  	/* Clean up fastopen related fields */
-@@ -4269,6 +4270,8 @@ void tcp_get_info(struct sock *sk, struct tcp_info *info)
+@@ -4291,6 +4292,8 @@
  		info->tcpi_options |= TCPI_OPT_ECN;
  	if (tp->ecn_flags & TCP_ECN_SEEN)
  		info->tcpi_options |= TCPI_OPT_ECN_SEEN;
@@ -3067,12 +3065,14 @@ diff --git a/net/ipv4/tcp_minisocks.c b/net/ipv4/tcp_minisocks.c
 index 0ddfd5a..72c2780 100644
 --- a/net/ipv4/tcp_minisocks.c
 +++ b/net/ipv4/tcp_minisocks.c
-@@ -500,6 +500,8 @@ void tcp_ca_openreq_child(struct sock *sk, const struct dst_entry *dst)
+@@ -500,8 +500,10 @@ void tcp_ca_openreq_child(struct sock *sk, const struct dst_entry *dst)
  	u32 ca_key = dst_metric(dst, RTAX_CC_ALGO);
  	bool ca_got_dst = false;
  
 +	tcp_set_ecn_low_from_dst(sk, dst);
 +
+ 	icsk->icsk_ca_initialized = 0;
+ 
  	if (ca_key != TCP_CA_UNSPEC) {
  		const struct tcp_congestion_ops *ca;
  

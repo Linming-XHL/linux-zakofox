@@ -1,0 +1,60 @@
+--- 0002-zakofox-cjktty-7.2.patch
++++ 0002-zakofox-cjktty-7.2.patch
+@@ -215,7 +215,7 @@
+ +#include <linux/font.h>
+  #include <asm/types.h>
+  #include "fbcon.h"
+- 
++ #include "fbcon_rotate.h"
+ @@ -42,6 +43,56 @@
+  	}
+  }
+@@ -311,7 +311,7 @@
+  
+  		if (attr) {
+  			update_attr(buf, src, attr, vc);
+-@@ -280,11 +320,11 @@
++@@ -319,11 +359,11 @@
+  	/* Clamp to font size, same as bit_putcs_aligned() */
+  	if (c >= vc->vc_font.charcount)
+  		c = 0;
+@@ -320,11 +320,10 @@
+  
+  	if (par->cursor_state.image.data != (const char *)src ||
+  	    par->cursor_reset) {
+--		par->cursor_state.image.data = src;
+-+		par->cursor_state.image.data = (u8 *)src;
++ 		par->cursor_state.image.data = src;
+  		cursor.set |= FB_CUR_SETIMAGE;
+  	}
+- 	
++ 
+ diff --git a/drivers/video/fbdev/core/fbcon.c b/drivers/video/fbdev/core/fbcon.c
+ index b0e3e7653..c28918ba8 100644
+ --- a/drivers/video/fbdev/core/fbcon.c
+@@ -419,16 +418,16 @@
+ index 321cc7f44..694ed7f1d 100644
+ --- a/drivers/video/fbdev/core/fbcon.h
+ +++ b/drivers/video/fbdev/core/fbcon.h
+-@@ -87,6 +87,9 @@ struct fbcon_par {
+- 		u8 *buf;                /* rotated glyphs */
+- 		size_t bufsize;
+- 		int buf_rotate;         /* rotation of buf */
+-+		font_data_t *fontdata_utf; /* CJK font source */
+-+		u8 *buf_utf;               /* rotated CJK glyphs */
+-+		size_t bufsize_utf;
+- 	} rotated;
++@@ -79,6 +79,9 @@ struct fbcon_rotated {
++ 	unsigned int buf_width;      /* geometry of source font */
++ 	unsigned int buf_height;
++ 	unsigned int buf_charcount;
+++	font_data_t *fontdata_utf;   /* CJK font source */
+++	u8 *buf_utf;                 /* rotated CJK glyphs */
+++	size_t bufsize_utf;
++ };
+  #endif
+- 	u8    *cursor_src;
++ 
+ @@ -195,6 +198,8 @@ extern void fbcon_set_tileops(struct vc_data *vc, struct fb_info *info);
+  #endif
+  extern void fbcon_set_bitops_ur(struct fbcon_par *par);
