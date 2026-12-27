@@ -9,7 +9,7 @@
 #   01xx  zen 调优补丁（按子系统拆分）
 pkgbase=linux-zakofox
 pkgname=("$pkgbase" "$pkgbase-headers")
-pkgver=7.3.9
+pkgver=7.3.11
 pkgrel=1
 _srcname=linux-${pkgver}
 arch=(x86_64)
@@ -44,25 +44,25 @@ source=(
   0180-zen-irq-vtime.patch
   0190-zen-vhba.patch
   0200-zen-arch-misc.patch
-  0002-cjktty-linux-7.3.9.rebase.patch
+  0002-cjktty-linux-7.3.11.rebase.patch
 )
 sha256sums=(
-  '0b4e36affa68dcfe85fee4575e1760060fbf5d47b1794d63f9509c1a5dcc34ae'
+  '8113b22d40f3b971283e134e5c666b3ad7f3874d9c1e9bbc0356ca3ff6cfc65e'
   'e24a3989d532cd769c2192b8f9fd0cdd422c9c044af3addb214953489ead1c97'
   '13f1bde1183bfc16756d7338b19dc6de31de353559a8f1b62f2dcb214e88ba5d'
   '9c40a638126adc2b5973f00aa09b30ce1b105c716f230c2fab9d538b254da74b'
-  'c46159f74fab3cef6f3b324768ce2fad44a6425bdff3275f59c79f0cf7e68e6f'
+  'a5fe3a79f985ffeee37ef061ede1afa1ad9cd7a53226a2c3a85e8c1f677ed629'
   '436fcb0752d8771d7267aa85a78f6d3da79cc88678f9addb9f9d7f7ca7a8edbd'
   '3bd0c07e164430b7c8cbd1428249efbda8efab6294eed316708079967fbd9ef7'
   '6d509c3535684ff65151c2e0169ebb4237eac35f07dd0fc15b98cbc17aa01977'
-  'f82b86037a9e8b722c42517318b028db8f384512aae8171290c97abd857537aa'
+  'fa80a8d9498a31e7aa9d3dbc2c4d962cca06d0503caa2cb910c8aac43b48bef2'
   '5d275f87d83e5b096260c4f7cf990276fc344074a90defbf7cdda91cb6ee8eda'
   '72abfd2c88c1997b8d997363cc8497f72c146c683b89c2e118fc362f64704227'
   '6747d8767f4389732ee4d254f0bb1e5c0f48823b481c1928c7562154d9782c4a'
   '78a2c324b0323ef3c5bdfd24f95c56d149eabee3f1a3d78071e76647e274093c'
   '7ff28ead30720ca0a4f250566be39846653bf41edf7389397f891ff1903a2aff'
   '509b2fc01fbf493d0da237a528b10af92b523753c0c701dcd74aa6c95d74a886'
-  'dcca887147c9b4095f1bcec2723759098ee6f6ff15791ed4aa8f283803f30456'
+  '4567a3a7ac1358bf84c20b730a0ac1795690388a68a3626ab0cbe69a5d961d7e'
 )
 
 _patches=(
@@ -89,12 +89,12 @@ prepare() {
 
   local p patchfile
   local cjktty=0002-zakofox-cjktty-7.2.patch
-  local cjktty_rebased="$srcdir/0002-cjktty-7.3.9.rebased"
-  local cjktty_input="$srcdir/0002-cjktty-7.3.9.input"
+  local cjktty_rebased="$srcdir/0002-cjktty-7.3.11.rebased"
+  local cjktty_input="$srcdir/0002-cjktty-7.3.11.input"
   # makepkg symlinks local sources; GNU patch requires a regular input file.
   cp --dereference -- "$srcdir/$cjktty" "$cjktty_input" || return 1
   if ! patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
-    --output=- "$cjktty_input" "$srcdir/0002-cjktty-linux-7.3.9.rebase.patch" > "$cjktty_rebased"; then
+    --output=- "$cjktty_input" "$srcdir/0002-cjktty-linux-7.3.11.rebase.patch" > "$cjktty_rebased"; then
     rm -f -- "$cjktty_input" "$cjktty_rebased"
     return 1
   fi
